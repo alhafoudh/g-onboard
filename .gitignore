@@ -1,0 +1,5 @@
+/target
+/backups
+*.bin
+.ruby-lsp/
+.DS_Store
