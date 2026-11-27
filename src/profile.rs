@@ -94,7 +94,7 @@ pub struct DirEntry {
 
 pub fn parse_directory(data: &[u8], max_profiles: usize) -> Vec<DirEntry> {
     let mut out = Vec::new();
-    for chunk in data.chunks_exact(4).take(max_profiles) {
+    for chunk in data.as_chunks::<4>().0.iter().take(max_profiles) {
         let sector = u16::from_be_bytes([chunk[0], chunk[1]]);
         if sector == 0xFFFF {
             break;
@@ -275,12 +275,13 @@ impl<'a> ProfileView<'a> {
             return None;
         }
         // G HUB writes UTF-16LE; older tools wrote plain ASCII. Try UTF-16 first.
-        let units: Vec<u16> = raw
-            .chunks_exact(2)
-            .map(|c| u16::from_le_bytes([c[0], c[1]]))
+        let pairs = raw.as_chunks::<2>().0;
+        let units: Vec<u16> = pairs
+            .iter()
+            .map(|&c| u16::from_le_bytes(c))
             .take_while(|&u| u != 0 && u != 0xFFFF)
             .collect();
-        let looks_utf16 = raw.chunks_exact(2).take(units.len()).all(|c| c[1] == 0);
+        let looks_utf16 = pairs.iter().take(units.len()).all(|c| c[1] == 0);
         if looks_utf16 && !units.is_empty() {
             return String::from_utf16(&units).ok();
         }

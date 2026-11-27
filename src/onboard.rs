@@ -144,7 +144,7 @@ impl<'a> Onboard<'a> {
         p[4..].copy_from_slice(&(data.len() as u16).to_be_bytes());
         self.dev
             .request(self.index, FN_MEMORY_ADDR_WRITE, &p, true)?;
-        for chunk in data.chunks_exact(16) {
+        for chunk in data.as_chunks::<16>().0 {
             self.dev.request(self.index, FN_MEMORY_WRITE, chunk, true)?;
         }
         self.dev
